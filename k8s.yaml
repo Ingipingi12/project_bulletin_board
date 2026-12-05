@@ -1,0 +1,100 @@
+# 3 servers (partities), 20 bots en 2 manuele clients (alice en bob).
+# Servers zijn bereikbaar als server-0.server, server-1.server, server-2.server.
+apiVersion: v1
+kind: Service
+metadata:
+  name: server
+spec:
+  clusterIP: None
+  selector:
+    app: server
+  ports:
+    - port: 1099
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: server
+spec:
+  serviceName: server
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: server
+  template:
+    metadata:
+      labels:
+        app: server
+    spec:
+      containers:
+        - name: server
+          image: bulletin-board
+          imagePullPolicy: Never
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          command: ["java", "-Djava.rmi.server.hostname=$(POD_NAME).server", "Server", "1099"]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bot
+spec:
+  serviceName: bot
+  replicas: 20
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: bot
+  template:
+    metadata:
+      labels:
+        app: bot
+    spec:
+      containers:
+        - name: bot
+          image: bulletin-board
+          imagePullPolicy: Never
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: SERVERS
+              value: server-0.server:1099,server-1.server:1099,server-2.server:1099
+          command: ["java", "Bot", "$(POD_NAME)", "20"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: alice
+spec:
+  containers:
+    - name: client
+      image: bulletin-board
+      imagePullPolicy: Never
+      stdin: true
+      tty: true
+      env:
+        - name: SERVERS
+          value: server-0.server:1099,server-1.server:1099,server-2.server:1099
+      command: ["java", "Client", "alice", "bob"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bob
+spec:
+  containers:
+    - name: client
+      image: bulletin-board
+      imagePullPolicy: Never
+      stdin: true
+      tty: true
+      env:
+        - name: SERVERS
+          value: server-0.server:1099,server-1.server:1099,server-2.server:1099
+      command: ["java", "Client", "bob", "alice"]
