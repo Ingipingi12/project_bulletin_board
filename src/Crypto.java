@@ -1,3 +1,4 @@
+import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -59,5 +60,22 @@ public final class Crypto {
         byte[] b = new byte[n];
         RANDOM.nextBytes(b);
         return b;
+    }
+
+    // ---- Proof-of-work (Hashcash) tegen DoS ----
+
+    /** Aantal nulbits waarmee hash(i || v || t || nonce) moet beginnen (~65 000 pogingen). */
+    static final int POW_BITS = 16;
+
+    static boolean validPow(int i, byte[] v, byte[] t, long nonce) {
+        byte[] h = hash(ByteBuffer.allocate(4 + v.length + t.length + 8).putInt(i).put(v).put(t).putLong(nonce).array());
+        return new BigInteger(1, h).bitLength() <= 256 - POW_BITS;
+    }
+
+    /** Zoekt (door brute force) een geldige nonce. Kost de client wat rekenwerk per bericht. */
+    static long solvePow(int i, byte[] v, byte[] t) {
+        long nonce = 0;
+        while (!validPow(i, v, t, nonce)) nonce++;
+        return nonce;
     }
 }

@@ -15,9 +15,9 @@ public class Client {
     final Map<String, Channel> sendChannels = new HashMap<>();
     final Map<String, Channel> receiveChannels = new HashMap<>();
 
-    Client(String name, List<String> contacts) throws InterruptedException {
+    Client(String name, List<String> contacts) {
         this.name = name;
-        this.board = new Board(System.getenv().getOrDefault("SERVERS", "localhost:1099").split(","));
+        this.board = new Board(System.getenv().getOrDefault("SERVERS", "localhost:1099"));
         for (String c : contacts) {
             sendChannels.put(c, new Channel(name, c));
             receiveChannels.put(c, new Channel(c, name));
@@ -61,7 +61,11 @@ public class Client {
                 System.out.println("Gebruik: <contact> <bericht>   contacten: " + client.sendChannels.keySet());
                 continue;
             }
-            client.send(parts[0], parts[1]);
+            try {
+                client.send(parts[0], parts[1]);
+            } catch (RemoteException e) {
+                System.out.println("Fout bij verzenden: " + e.getMessage());
+            }
         }
     }
 }

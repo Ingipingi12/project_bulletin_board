@@ -1,3 +1,4 @@
+import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.HexFormat;
@@ -16,7 +17,8 @@ public class Server implements BulletinBoard {
     private static Server instance; // houdt het geëxporteerde object in leven
 
     @Override
-    public void add(int i, byte[] v, byte[] t) {
+    public void add(int i, byte[] v, byte[] t, long nonce) throws RemoteException {
+        if (!Crypto.validPow(i, v, t, nonce)) throw new RemoteException("ongeldige proof-of-work");
         cells.computeIfAbsent(i, k -> new ConcurrentHashMap<>()).put(HexFormat.of().formatHex(t), v);
         System.out.println("add cel " + i);
     }
