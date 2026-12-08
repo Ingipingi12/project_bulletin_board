@@ -1,4 +1,4 @@
-# 6 servers = 3 partities x 2 replica's, 20 bots en 2 manuele clients (alice en bob).
+# 6 servers = 3 partities x 2 replica's, 20 bots, 2 manuele clients (alice en bob) en 1 monitor.
 # Servers zijn bereikbaar als server-0.server ... server-5.server.
 # SERVERS: ';' scheidt partities, ',' scheidt replica's van dezelfde partitie.
 apiVersion: v1
@@ -99,3 +99,20 @@ spec:
         - name: SERVERS
           value: server-0.server:1099,server-1.server:1099;server-2.server:1099,server-3.server:1099;server-4.server:1099,server-5.server:1099
       command: ["java", "Client", "bob", "alice"]
+---
+# Monitor: toont elke seconde de inhoud van alle cellen per partitie/replica (kubectl attach -it monitor).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: monitor
+spec:
+  containers:
+    - name: monitor
+      image: bulletin-board
+      imagePullPolicy: Never
+      stdin: true
+      tty: true
+      env:
+        - name: SERVERS
+          value: server-0.server:1099,server-1.server:1099;server-2.server:1099,server-3.server:1099;server-4.server:1099,server-5.server:1099
+      command: ["java", "Monitor"]

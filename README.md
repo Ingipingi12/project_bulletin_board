@@ -17,13 +17,18 @@ Gebouwd met Java RMI en JCA, gedeployed met Docker en Kubernetes.
 ## Opbouw (`src/`)
 | Bestand | Rol |
 | --- | --- |
-| `BulletinBoard.java` | RMI-interface met `add` en `get` |
+| `BulletinBoard.java` | RMI-interface met `add`, `get` en `cellSizes` (voor de monitor) |
 | `Server.java` | Eén server: bewaart cellen in het geheugen en controleert de proof-of-work |
 | `Board.java` | Client-kant: kiest de juiste partitie en spreekt alle replica's aan |
 | `Channel.java` | Eén unidirectioneel kanaal: `setup`, `send` en `receive` uit de paper |
 | `Crypto.java` | AES-GCM, KDF (HMAC-SHA256), hash `B` (SHA-256) en proof-of-work |
 | `Client.java` | Client met 2 kanalen per contact; `main` is de manuele client |
 | `Bot.java` | Geautomatiseerde client die met alle andere bots chat |
+| `Monitor.java` | Visualisatie: toont elke seconde per partitie en replica hoeveel berichten in elke cel staan, of `DOWN` |
+
+## Visualisatie
+De monitor toont wat de servers (en dus een aanvaller met toegang tot het publieke bord) zien: enkel cellen met versleutelde berichten, geen namen.
+Je ziet berichten op willekeurige plaatsen verschijnen en weer verdwijnen, de replica's van een partitie lopen gelijk, en een gestopte server staat als `DOWN`.
 
 ## Uitbreidingen
 - **Partitionering (verplicht):** de cellen worden in even grote chunks over de partities verdeeld. Cel `i` hoort bij partitie `i * aantalPartities / N`.
@@ -40,9 +45,10 @@ kind create cluster --name bulletin
 kind load docker-image bulletin-board --name bulletin
 kubectl apply -f k8s.yaml
 ```
-Dat start 6 servers (3 partities × 2 replica's), 20 bots en de manuele clients `alice` en `bob`.
+Dat start 6 servers (3 partities × 2 replica's), 20 bots, de manuele clients `alice` en `bob` en de `monitor`.
 
 ```
+kubectl attach -it monitor    # visualisatie van het bord (Ctrl+P Ctrl+Q om los te koppelen)
 kubectl attach -it alice      # typ: bob hallo
 kubectl attach -it bob        # typ: alice hoi
 kubectl logs -f server-0      # add/get per cel
@@ -58,4 +64,5 @@ java -cp out Server 1099      # en 1100, 1101 in andere terminals
 $env:SERVERS="localhost:1099;localhost:1100;localhost:1101"
 java -cp out Client alice bob
 java -cp out Client bob alice
+java -cp out Monitor
 ```

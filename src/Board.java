@@ -5,6 +5,7 @@ import java.net.Socket;
 import java.rmi.Naming;
 import java.rmi.RemoteException;
 import java.rmi.server.RMISocketFactory;
+import java.util.Map;
 
 /**
  * Client-kant van het gepartitioneerde en gerepliceerde bulletin board.
@@ -39,7 +40,7 @@ public class Board {
         }
     }
 
-    private final String[][] hosts;          // [partitie][replica] = "host:poort"
+    final String[][] hosts;                  // [partitie][replica] = "host:poort"
     private final BulletinBoard[][] stubs;   // RMI-stubs, lazy opgezocht
 
     /** @param config bv. "s0:1099,s1:1099;s2:1099,s3:1099" (';' tussen partities, ',' tussen replica's) */
@@ -53,8 +54,18 @@ public class Board {
         }
     }
 
-    private int partition(int i) {
+    int partition(int i) {
         return i * hosts.length / N;
+    }
+
+    /** Voor de monitor: inhoud van replica r van partitie p, of null als die onbereikbaar is. */
+    Map<Integer, Integer> cellSizes(int p, int r) {
+        try {
+            return stub(p, r).cellSizes();
+        } catch (Exception e) {
+            forget(p, r);
+            return null;
+        }
     }
 
     private synchronized BulletinBoard stub(int p, int r) throws Exception {

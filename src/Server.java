@@ -1,6 +1,7 @@
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +31,13 @@ public class Server implements BulletinBoard {
         byte[] v = cell.remove(HexFormat.of().formatHex(Crypto.hash(b)));
         if (v != null) System.out.println("get cel " + i);
         return v;
+    }
+
+    @Override
+    public Map<Integer, Integer> cellSizes() {
+        Map<Integer, Integer> sizes = new HashMap<>();
+        cells.forEach((i, cell) -> { if (!cell.isEmpty()) sizes.put(i, cell.size()); });
+        return sizes;
     }
 
     public static void main(String[] args) throws Exception {
