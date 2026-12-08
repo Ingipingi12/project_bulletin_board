@@ -47,6 +47,8 @@ kubectl apply -f k8s.yaml
 ```
 Dat start 6 servers (3 partities × 2 replica's), 20 bots, de manuele clients `alice` en `bob` en de `monitor`.
 
+Elke JVM neemt standaard tot een kwart van het geheugen van Docker. Wordt de pc te zwaar belast, haal dan in `k8s.yaml` het commentaar weg bij `JAVA_TOOL_OPTIONS` (`-Xmx64m`) onder elke `env:`.
+
 ```
 kubectl attach -it monitor    # visualisatie van het bord (Ctrl+P Ctrl+Q om los te koppelen)
 kubectl attach -it alice      # typ: bob hallo
@@ -60,11 +62,21 @@ Na een codewijziging: opnieuw `docker build` en `kind load ...`, daarna `kubectl
 Het volledige demoscenario staat in [DEMO.md](DEMO.md).
 
 ## Lokaal draaien (zonder Docker)
+Compileren en daarna elke server in een eigen terminal starten (hier 2 partities × 2 replica's):
 ```
 javac -d out src/*.java
-java -cp out Server 1099      # en 1100, 1101 in andere terminals
-$env:SERVERS="localhost:1099;localhost:1100;localhost:1101"
+java -cp out Server 1099
+java -cp out Server 1100
+java -cp out Server 1101
+java -cp out Server 1102
+```
+Clients, bots en de monitor elk in een eigen terminal. `SERVERS` geldt alleen in de terminal waar je het instelt, dus zet het in **elke** terminal opnieuw:
+```
+$env:SERVERS="localhost:1099,localhost:1100;localhost:1101,localhost:1102"
+java -cp out Monitor
 java -cp out Client alice bob
 java -cp out Client bob alice
-java -cp out Monitor
+java -cp out Bot bot-0 2
+java -cp out Bot bot-1 2
 ```
+Wordt alice of bob herstart, start dan beide opnieuw: ze beginnen allebei weer vanaf dezelfde starttoestand.
