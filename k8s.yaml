@@ -62,7 +62,7 @@ spec:
           image: bulletin-board
           imagePullPolicy: Never
           env:
-            # - name: JAVA_TOOL_OPTIONS   # geheugenlimiet per JVM; 
+            # - name: JAVA_TOOL_OPTIONS   # geheugenlimiet per JVM
             #   value: "-Xmx64m"
             - name: POD_NAME
               valueFrom:
@@ -85,6 +85,7 @@ spec:
       tty: true
       env:
         # - name: JAVA_TOOL_OPTIONS   # geheugenlimiet per JVM
+        #   value: "-Xmx64m"
         - name: SERVERS
           value: server-0.server:1099,server-1.server:1099;server-2.server:1099,server-3.server:1099;server-4.server:1099,server-5.server:1099
       command: ["java", "Client", "alice", "bob"]
@@ -121,6 +122,7 @@ spec:
       tty: true
       env:
         # - name: JAVA_TOOL_OPTIONS   # geheugenlimiet per JVM
+        #   value: "-Xmx64m"
         - name: SERVERS
           value: server-0.server:1099,server-1.server:1099;server-2.server:1099,server-3.server:1099;server-4.server:1099,server-5.server:1099
       command: ["java", "Monitor"]
