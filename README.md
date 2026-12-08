@@ -57,6 +57,8 @@ kubectl delete pod server-0   # demo replicatie: berichten komen nog altijd aan
 ```
 Na een codewijziging: opnieuw `docker build` en `kind load ...`, daarna `kubectl delete -f k8s.yaml` en `kubectl apply -f k8s.yaml`.
 
+Het volledige demoscenario staat in [DEMO.md](DEMO.md).
+
 ## Lokaal draaien (zonder Docker)
 ```
 javac -d out src/*.java
