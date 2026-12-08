@@ -2,7 +2,7 @@
 
 ## Voorbereiding (vóór de demo)
 1. Docker Desktop starten en de cluster opzetten zoals in de README (`docker build`, `kind create cluster`, `kind load`).
-   Met 20 bots draaien er 28 JVM's: haal in `k8s.yaml` het commentaar weg bij de geheugenlimiet (`JAVA_TOOL_OPTIONS`) als de pc het zwaar heeft.
+   Met 20 bots draaien er 28 JVM's: haal in `k8s.yaml` de comment weg bij de geheugenlimiet (`JAVA_TOOL_OPTIONS`) bij een te zware load.
 2. Altijd vers deployen, zodat alice en bob met dezelfde starttoestand beginnen:
    ```
    kubectl delete -f k8s.yaml --ignore-not-found

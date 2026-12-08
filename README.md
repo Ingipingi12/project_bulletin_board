@@ -47,7 +47,7 @@ kubectl apply -f k8s.yaml
 ```
 Dat start 6 servers (3 partities × 2 replica's), 20 bots, de manuele clients `alice` en `bob` en de `monitor`.
 
-Elke JVM neemt standaard tot een kwart van het geheugen van Docker. Wordt de pc te zwaar belast, haal dan in `k8s.yaml` het commentaar weg bij `JAVA_TOOL_OPTIONS` (`-Xmx64m`) onder elke `env:`.
+Elke JVM neemt standaard tot een kwart van het geheugen van Docker. Wordt de pc te zwaar belast, haal dan in `k8s.yaml` de comment weg bij `JAVA_TOOL_OPTIONS` (`-Xmx64m`) onder elke `env:`.
 
 ```
 kubectl attach -it monitor    # visualisatie van het bord (Ctrl+P Ctrl+Q om los te koppelen)
